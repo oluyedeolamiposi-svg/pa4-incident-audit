@@ -53,6 +53,9 @@
         url: "http://localhost:{{ app_port }}/health"
         return_content: true
       register: health
+      retries: 5
+      delay: 2
+      until: health.status == 200
       failed_when: (seed | string) not in health.content
 
   handlers:
