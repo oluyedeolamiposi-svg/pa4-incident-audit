@@ -28,19 +28,19 @@ Cause: the command writes linkwatch.out in {{ app_dir }}, but create: checks /tm
 Fix: creates: "{{ app_dir }}/linkwatch.out"
 Prevent: run the playbook twice and require changed=0 the second time, or use a proper service or process manager 
 
-## Dockerfile: LABEL uses $SEED before ARG SEED is declared
+## Fault 6: Dockerfile LABEL uses $SEED before ARG SEED is declared
 Symptom: docker inspect shows the org.bytown.seed as empty, even with --build-arg SEED=11
 Cause: an ARG is only available after the line that declares it, and LABEL comes first
 Fix: move ARG SEED=11 above the lABEL org.bytown.seed=$SEED line
 Prevent: declare all ARG at the top of the Dockerfile, and check the label in CI with docker inspect
 
-## Jenkinsfile: || true on the test stage 
+## Fault 7: Jenkinsfile: || true on the test stage 
 Symptom: the pipeline is green even when tests fail
 Cause: || true forces the shell command to exit 0, so Jenkins never sees the pytest failure
 Fix: use sh '.venv/bin/python -m pytest -q'
 Prevent: never add || true to a test step, and review pipeline changes in pull requests
 
-## Health check with no wait
+## Fault 8: Health check with no wait
 Symptom: the lask task can fail with "Connections refused" on localhost:8811 right after the start task, even though the server would be up a second later
 Cause: the start tasks run nohup python3 server.py &, which returns immediately, and the uri checks runs befire the server is listening
 Fix: I added retries, delay and until to check in site.yml, and made failed_when handle a missing response
